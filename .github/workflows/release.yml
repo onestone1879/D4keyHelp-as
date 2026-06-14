@@ -6,6 +6,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish, for example v2.1.1"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -30,12 +36,13 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: D4keyHelp-${{ github.ref_name }}
+          name: D4keyHelp-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           path: dist/D4keyHelp.exe
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           files: dist/D4keyHelp.exe
           generate_release_notes: true
